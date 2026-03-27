@@ -1,0 +1,329 @@
+---
+// Search.astro — Pagefind-powered search with Obsidian/Stark aesthetic
+---
+
+<!-- ── Desktop search bar ─────────────────────────────────────────── -->
+<div class="relative hidden md:flex items-center" id="search-container">
+  <div class="relative flex items-center">
+    <!-- Icon -->
+    <svg
+      class="absolute left-2.5 top-1/2 -translate-y-1/2 w-3 h-3 pointer-events-none"
+      style="color: rgba(242,241,234,0.3);"
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      aria-hidden="true"
+    >
+      <circle cx="6.5" cy="6.5" r="5" />
+      <path d="M10.5 10.5L14 14" stroke-linecap="square" />
+    </svg>
+    <input
+      id="search-input"
+      type="search"
+      placeholder="Search…  ⌘K"
+      autocomplete="off"
+      spellcheck="false"
+      aria-label="Search guides"
+      aria-expanded="false"
+      aria-controls="search-results"
+      class="ghost-input text-xs"
+      style="padding-left: 1.875rem;"
+    />
+  </div>
+
+  <!-- Dropdown results -->
+  <div
+    id="search-results"
+    role="listbox"
+    aria-label="Search results"
+    class="light-pipe absolute right-0 w-80 max-h-96 overflow-y-auto hidden"
+    style="top: calc(100% + 8px); background: #010101; z-index: 200;"
+  ></div>
+</div>
+
+<!-- ── Mobile: icon button ────────────────────────────────────────── -->
+<button
+  id="mobile-search-btn"
+  class="md:hidden p-1"
+  style="color: rgba(242,241,234,0.5);"
+  aria-label="Open search"
+>
+  <svg class="w-4 h-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+    <circle cx="6.5" cy="6.5" r="5" />
+    <path d="M10.5 10.5L14 14" stroke-linecap="square" />
+  </svg>
+</button>
+
+<!-- ── Mobile: full-screen search overlay ────────────────────────── -->
+<div
+  id="mobile-search-overlay"
+  class="md:hidden fixed inset-0 hidden"
+  style="background: rgba(1,1,1,0.97); z-index: 300;"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Search"
+>
+  <!-- Overlay header -->
+  <div class="flex items-center gap-3 px-4 py-4 border-b border-bone/12">
+    <svg class="w-4 h-4 shrink-0" style="color: rgba(242,241,234,0.3);" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+      <circle cx="6.5" cy="6.5" r="5" />
+      <path d="M10.5 10.5L14 14" stroke-linecap="square" />
+    </svg>
+    <input
+      id="mobile-search-input"
+      type="search"
+      placeholder="Search guides…"
+      autocomplete="off"
+      spellcheck="false"
+      aria-label="Search guides"
+      class="ghost-input flex-1 text-sm"
+      style="border: none; box-shadow: none; padding-left: 0;"
+    />
+    <button
+      id="mobile-search-close"
+      class="shrink-0 text-xs uppercase tracking-widest hover:text-bone transition-colors duration-150"
+      style="font-family: 'JetBrains Mono', monospace; color: rgba(242,241,234,0.4);"
+      aria-label="Close search"
+    >
+      Esc
+    </button>
+  </div>
+  <!-- Overlay results -->
+  <div
+    id="mobile-search-results"
+    class="overflow-y-auto"
+    style="max-height: calc(100vh - 65px);"
+  ></div>
+</div>
+
+<style is:global>
+  /* Desktop input: compact by default, expands on focus/value */
+  #search-input {
+    width: 7.5rem;
+    transition: width 250ms ease-out, border-color 150ms ease-out, box-shadow 150ms ease-out;
+  }
+  #search-input:focus,
+  #search-input.search-has-value {
+    width: 13rem;
+  }
+
+  /* Search result items */
+  .search-result-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding: 0.875rem 1rem;
+    border-bottom: 1px solid rgba(242, 241, 234, 0.07);
+    text-decoration: none;
+    transition: background-color 150ms ease-out;
+    cursor: pointer;
+  }
+  .search-result-item:last-child { border-bottom: none; }
+  .search-result-item:hover,
+  .search-result-item:focus { background-color: rgba(242, 241, 234, 0.04); outline: none; }
+
+  .search-result-title {
+    font-family: 'Chakra Petch', sans-serif;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #F2F1EA;
+    line-height: 1.3;
+  }
+  .search-result-excerpt {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.6875rem;
+    color: rgba(242, 241, 234, 0.45);
+    line-height: 1.6;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  /* Pagefind wraps matches in <mark> */
+  .search-result-excerpt mark {
+    background: transparent;
+    color: #fa7002;
+    font-weight: 600;
+  }
+
+  /* Empty / loading states */
+  .search-state-msg {
+    padding: 1.5rem 1rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: rgba(242, 241, 234, 0.4);
+    text-align: center;
+    letter-spacing: 0.02em;
+  }
+</style>
+
+<script>
+  // ── Types ──────────────────────────────────────────────────────────
+  interface PFResultData {
+    url: string;
+    meta: { title?: string };
+    excerpt: string;
+  }
+  interface PFResult { data: () => Promise<PFResultData>; }
+  interface PFModule {
+    init: () => Promise<void>;
+    search: (q: string) => Promise<{ results: PFResult[] }>;
+  }
+
+  // ── Pagefind loader ────────────────────────────────────────────────
+  let pf: PFModule | null = null;
+  let ready = false;
+
+  async function loadPF(): Promise<boolean> {
+    if (ready) return true;
+    try {
+      // vite-ignore: this file only exists after `npm run build` (pagefind generates it)
+      pf = (await import(/* @vite-ignore */ '/pagefind/pagefind.js')) as PFModule;
+      await pf.init();
+      ready = true;
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  // ── Render helpers ─────────────────────────────────────────────────
+  function resultHTML(r: { url: string; title: string; excerpt: string }): string {
+    return `<a href="${r.url}" class="search-result-item" role="option" tabindex="0">
+      <span class="search-result-title">${r.title}</span>
+      <span class="search-result-excerpt">${r.excerpt}</span>
+    </a>`;
+  }
+
+  function setState(el: HTMLElement, html: string, hide = false) {
+    el.innerHTML = html;
+    el.classList.toggle('hidden', hide);
+  }
+
+  // ── Core search ────────────────────────────────────────────────────
+  async function runSearch(query: string, resultsEl: HTMLElement) {
+    if (!query.trim()) {
+      setState(resultsEl, '', true);
+      return;
+    }
+
+    setState(resultsEl, '<p class="search-state-msg">Searching…</p>');
+
+    const ok = await loadPF();
+    if (!ok || !pf) {
+      setState(resultsEl, '<p class="search-state-msg">Search index not built yet — run <code>npm run build</code> first.</p>');
+      return;
+    }
+
+    const { results } = await pf.search(query);
+
+    if (results.length === 0) {
+      setState(resultsEl, '<p class="search-state-msg">No results found.</p>');
+      return;
+    }
+
+    const top = await Promise.all(
+      results.slice(0, 6).map(async (r) => {
+        const d = await r.data();
+        return { url: d.url, title: d.meta.title ?? 'Untitled', excerpt: d.excerpt };
+      })
+    );
+    setState(resultsEl, top.map(resultHTML).join(''));
+  }
+
+  function debounce<T extends (...args: unknown[]) => void>(fn: T, ms: number) {
+    let t: ReturnType<typeof setTimeout>;
+    return (...args: Parameters<T>) => { clearTimeout(t); t = setTimeout(() => fn(...args), ms); };
+  }
+
+  // ── Desktop wiring ─────────────────────────────────────────────────
+  const searchInput   = document.getElementById('search-input')   as HTMLInputElement | null;
+  const searchResults = document.getElementById('search-results') as HTMLElement | null;
+
+  if (searchInput && searchResults) {
+    const debouncedSearch = debounce(
+      (v: unknown) => runSearch(v as string, searchResults), 200
+    );
+
+    searchInput.addEventListener('input', () => {
+      searchInput.classList.toggle('search-has-value', !!searchInput.value);
+      debouncedSearch(searchInput.value);
+      searchInput.setAttribute('aria-expanded', String(!!searchInput.value));
+    });
+
+    // Expand on focus even when empty
+    searchInput.addEventListener('focus', () => {
+      searchInput.classList.add('search-has-value');
+    });
+    searchInput.addEventListener('blur', () => {
+      if (!searchInput.value) searchInput.classList.remove('search-has-value');
+    });
+
+    searchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        setState(searchResults, '', true);
+        searchInput.value = '';
+        searchInput.classList.remove('search-has-value');
+        searchInput.blur();
+      }
+    });
+
+    // Close dropdown when clicking outside
+    document.addEventListener('click', (e) => {
+      const container = document.getElementById('search-container');
+      if (!container?.contains(e.target as Node)) {
+        setState(searchResults, '', true);
+      }
+    });
+  }
+
+  // ── Mobile wiring ──────────────────────────────────────────────────
+  const mobileBtn     = document.getElementById('mobile-search-btn');
+  const mobileOverlay = document.getElementById('mobile-search-overlay');
+  const mobileInput   = document.getElementById('mobile-search-input') as HTMLInputElement | null;
+  const mobileResults = document.getElementById('mobile-search-results') as HTMLElement | null;
+  const mobileClose   = document.getElementById('mobile-search-close');
+
+  function openMobile() {
+    mobileOverlay?.classList.remove('hidden');
+    document.body.style.overflow = 'hidden';
+    setTimeout(() => mobileInput?.focus(), 60);
+  }
+  function closeMobile() {
+    mobileOverlay?.classList.add('hidden');
+    document.body.style.overflow = '';
+    if (mobileResults) setState(mobileResults, '', true);
+    if (mobileInput) mobileInput.value = '';
+  }
+
+  mobileBtn?.addEventListener('click', openMobile);
+  mobileClose?.addEventListener('click', closeMobile);
+
+  if (mobileInput && mobileResults) {
+    const debouncedMobile = debounce(
+      (v: unknown) => runSearch(v as string, mobileResults), 200
+    );
+    mobileInput.addEventListener('input', () => debouncedMobile(mobileInput.value));
+  }
+
+  // ── Keyboard shortcut: Cmd / Ctrl + K ─────────────────────────────
+  document.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+      e.preventDefault();
+      if (window.innerWidth >= 768) {
+        searchInput?.focus();
+      } else {
+        openMobile();
+      }
+    }
+    if (e.key === 'Escape') {
+      if (mobileOverlay && !mobileOverlay.classList.contains('hidden')) closeMobile();
+    }
+  });
+
+  // ── Platform-aware placeholder ─────────────────────────────────────
+  if (searchInput && !navigator.platform.toLowerCase().includes('mac')) {
+    searchInput.placeholder = 'Search…  Ctrl+K';
+  }
+</script>

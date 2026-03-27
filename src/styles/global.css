@@ -1,0 +1,275 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+/* ─── Design Tokens ────────────────────────────────────────────────── */
+@theme {
+  /* Colors */
+  --color-obsidian:     #010101;
+  --color-bone:         #F2F1EA;
+  --color-accent-orange: #fa7002;
+  --color-accent-cyan:  #00FFFF;
+
+  /* Typography */
+  --font-family-sans:    'Chakra Petch', system-ui, sans-serif;
+  --font-family-heading: 'Chakra Petch', system-ui, sans-serif;
+  --font-family-mono:    'JetBrains Mono', 'Fira Code', monospace;
+}
+
+/* ─── Base ─────────────────────────────────────────────────────────── */
+html {
+  background-color: #010101;
+  color: #F2F1EA;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background-color: #010101;
+  color: #F2F1EA;
+  font-family: 'Chakra Petch', system-ui, sans-serif;
+}
+
+/* ─── Dot Grid ─────────────────────────────────────────────────────── */
+.dot-grid {
+  position: fixed;
+  inset: 0;
+  background-image: radial-gradient(
+    circle,
+    rgba(242, 241, 234, 0.07) 1px,
+    transparent 1px
+  );
+  background-size: 24px 24px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ─── Light Pipe ───────────────────────────────────────────────────── */
+.light-pipe {
+  border: 1px solid rgba(242, 241, 234, 0.12);
+  box-shadow: 0 0 12px rgba(242, 241, 234, 0.04), inset 0 0 12px rgba(242, 241, 234, 0.02);
+}
+
+/* ─── Stark Button ─────────────────────────────────────────────────── */
+.stark-button-orange {
+  display: inline-block;
+  background-color: #fa7002;
+  color: #010101;
+  border-radius: 0;
+  padding: 0.625rem 1.375rem;
+  font-family: 'Chakra Petch', system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 0.8125rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  border: none;
+  cursor: pointer;
+  transition: opacity 150ms ease-out;
+  text-decoration: none;
+}
+.stark-button-orange:hover {
+  opacity: 0.85;
+}
+
+/* ─── Ghost Input ──────────────────────────────────────────────────── */
+.ghost-input {
+  background: transparent;
+  border: 1px solid rgba(242, 241, 234, 0.2);
+  color: #F2F1EA;
+  padding: 0.5rem 0.875rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.875rem;
+  outline: none;
+  border-radius: 0;
+  transition: border-color 150ms ease-out, box-shadow 150ms ease-out;
+  width: 100%;
+}
+.ghost-input:focus {
+  border-color: rgba(242, 241, 234, 0.55);
+  box-shadow: 0 0 0 1px rgba(242, 241, 234, 0.12);
+}
+.ghost-input::placeholder {
+  color: rgba(242, 241, 234, 0.35);
+}
+
+/* ─── Typography Overrides ─────────────────────────────────────────── */
+h1, h2, h3 {
+  font-family: 'Chakra Petch', system-ui, sans-serif;
+  color: #F2F1EA;
+}
+
+time, label, code, pre, kbd, .mono {
+  font-family: 'JetBrains Mono', 'Fira Code', monospace;
+}
+
+/* ─── Prose Dark Override ──────────────────────────────────────────── */
+.prose {
+  --tw-prose-body:          #F2F1EA;
+  --tw-prose-headings:      #F2F1EA;
+  --tw-prose-lead:          rgba(242, 241, 234, 0.75);
+  --tw-prose-links:         #fa7002;
+  --tw-prose-bold:          #F2F1EA;
+  --tw-prose-counters:      rgba(242, 241, 234, 0.5);
+  --tw-prose-bullets:       rgba(242, 241, 234, 0.3);
+  --tw-prose-hr:            rgba(242, 241, 234, 0.1);
+  --tw-prose-quotes:        #F2F1EA;
+  --tw-prose-quote-borders: #fa7002;
+  --tw-prose-captions:      rgba(242, 241, 234, 0.5);
+  --tw-prose-code:          #00FFFF;
+  --tw-prose-pre-code:      #F2F1EA;
+  --tw-prose-pre-bg:        rgba(242, 241, 234, 0.04);
+  --tw-prose-th-borders:    rgba(242, 241, 234, 0.15);
+  --tw-prose-td-borders:    rgba(242, 241, 234, 0.08);
+}
+
+.prose h1,
+.prose h2,
+.prose h3 {
+  font-family: 'Chakra Petch', system-ui, sans-serif;
+  letter-spacing: -0.01em;
+}
+
+.prose code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85em;
+  background-color: rgba(0, 255, 255, 0.06);
+  padding: 0.15em 0.4em;
+  border-radius: 2px;
+  border: 1px solid rgba(0, 255, 255, 0.15);
+}
+.prose code::before,
+.prose code::after { content: ''; }
+
+.prose pre {
+  border: 1px solid rgba(242, 241, 234, 0.1);
+  border-radius: 0;
+}
+
+.prose hr {
+  border-color: rgba(242, 241, 234, 0.1);
+}
+
+.prose a {
+  color: #fa7002;
+  text-decoration-color: rgba(250, 112, 2, 0.4);
+  transition: color 150ms ease-out;
+}
+.prose a:hover {
+  color: #F2F1EA;
+  text-decoration-color: rgba(242, 241, 234, 0.4);
+}
+
+.prose blockquote {
+  border-left-color: #fa7002;
+  background: rgba(250, 112, 2, 0.05);
+  padding: 0.75rem 1.25rem;
+}
+
+/* ─── Table of Contents ────────────────────────────────────────────── */
+.toc-link {
+  display: block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6875rem;
+  line-height: 1.6;
+  color: rgba(242, 241, 234, 0.4);
+  padding: 0.3rem 0.75rem;
+  border-left: 1px solid transparent;
+  text-decoration: none;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color 150ms ease-out, border-color 150ms ease-out, box-shadow 150ms ease-out;
+}
+.toc-link:hover {
+  color: #fa7002;
+  border-left-color: rgba(242, 241, 234, 0.15);
+  box-shadow: inset 1px 0 0 rgba(242, 241, 234, 0.04);
+}
+.toc-link.toc-active {
+  color: #00FFFF;
+  border-left-color: #00FFFF;
+}
+.toc-link.toc-h3 {
+  padding-left: 1.375rem;
+  font-size: 0.625rem;
+  color: rgba(242, 241, 234, 0.28);
+}
+.toc-link.toc-h3:hover {
+  color: #fa7002;
+}
+.toc-link.toc-h3.toc-active {
+  color: #00FFFF;
+  border-left-color: #00FFFF;
+}
+
+/* ─── Glow Trace ────────────────────────────────────────────────────
+   Rotating conic-gradient border — Google AI Studio style.
+   Technique:
+     1. Register --glow-angle as a typed CSS property so the browser can
+        interpolate it as an <angle> (required for @keyframes animation).
+     2. ::before fills the full card, padding: 1px creates the border ring.
+     3. mask-composite: exclude punches out the content-box center so only
+        the 1px padding ring is ever visible — never the card interior.
+     4. pointer-events: none ensures the pseudo-element never blocks clicks.
+   ──────────────────────────────────────────────────────────────────── */
+
+@property --glow-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+
+@keyframes glow-rotate {
+  to { --glow-angle: 360deg; }
+}
+
+.glow-trace {
+  position: relative;
+  background: #010101;
+  isolation: isolate; /* contain the pseudo-element stacking context */
+}
+
+.glow-trace::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px; /* border thickness — only this ring is visible */
+
+  background: conic-gradient(
+    from var(--glow-angle),
+    transparent       0%,
+    transparent      60%,
+    #fa7002          72%,   /* accent-orange sweep */
+    #00FFFF          82%,   /* accent-cyan sweep   */
+    transparent      92%,
+    transparent     100%
+  );
+
+  /* Mask: show ONLY the 1px padding ring, hide the content-box center */
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+
+  animation: glow-rotate 5s linear infinite;
+  pointer-events: none; /* never block card clicks */
+  z-index: 0;
+}
+
+/* Ensure card content always sits above the ::before ring */
+.glow-trace > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* ─── Motion ───────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

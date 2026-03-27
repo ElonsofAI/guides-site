@@ -1,0 +1,95 @@
+---
+import Meta from '../components/Meta.astro';
+import Search from '../components/Search.astro';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+  image?: string;
+  layout?: 'default' | 'wide';
+}
+
+const { title, description, image, layout = 'default' } = Astro.props;
+const maxW = layout === 'wide' ? 'max-w-5xl' : 'max-w-3xl';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <Meta title={title} description={description} image={image} />
+  </head>
+  <body>
+    <!-- Dot grid background -->
+    <div class="dot-grid" aria-hidden="true"></div>
+
+    <!-- Site wrapper — sits above dot grid -->
+    <div class="relative z-10 flex flex-col min-h-screen">
+
+      <!-- Header -->
+      <header class="light-pipe border-x-0 border-t-0" data-pagefind-ignore>
+        <div class={`${maxW} mx-auto px-6 py-4 flex items-center justify-between gap-4`}>
+          <a
+            href="/"
+            class="font-bold text-bone tracking-tight hover:text-accent-orange transition-colors duration-150 shrink-0"
+            style="font-family: 'Chakra Petch', sans-serif;"
+          >
+            ELONS OF AI
+          </a>
+          <nav class="flex items-center gap-4 ml-auto">
+            <Search />
+            <a
+              href="/guides"
+              class="text-xs uppercase tracking-widest text-bone/50 hover:text-bone transition-colors duration-150 hidden sm:block"
+              style="font-family: 'JetBrains Mono', monospace;"
+            >
+              Guides
+            </a>
+            <a
+              href="https://elonosai.com"
+              class="text-xs uppercase tracking-widest text-bone/50 hover:text-bone transition-colors duration-150 hidden sm:block"
+              style="font-family: 'JetBrains Mono', monospace;"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Website ↗
+            </a>
+          </nav>
+        </div>
+      </header>
+
+      <!-- Main content -->
+      <main class={`flex-1 ${maxW} w-full mx-auto px-6 py-16`}>
+        <slot />
+      </main>
+
+      <!-- Footer -->
+      <footer class="light-pipe border-x-0 border-b-0" data-pagefind-ignore>
+        <div class={`${maxW} mx-auto px-6 py-7 flex items-center justify-between`}>
+          <span
+            class="text-xs text-bone/40 uppercase tracking-widest"
+            style="font-family: 'JetBrains Mono', monospace;"
+          >
+            © {new Date().getFullYear()} Elons of AI Limited
+          </span>
+          <span
+            class="text-xs text-bone/25"
+            style="font-family: 'JetBrains Mono', monospace;"
+          >
+            Built with Astro
+          </span>
+        </div>
+      </footer>
+
+    </div>
+  </body>
+</html>

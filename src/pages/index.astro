@@ -1,0 +1,103 @@
+---
+import { getCollection } from 'astro:content';
+import MainLayout from '../layouts/MainLayout.astro';
+
+const guides = await getCollection('guides');
+const sorted = guides.sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+
+function formatDate(date: Date) {
+  return date.toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  });
+}
+
+// Unique categories for the filter label display
+const categories = [...new Set(sorted.map((g) => g.data.category))];
+---
+
+<MainLayout
+  title="Elons of AI — Guides"
+  description="Practical guides on AI voice agents, automation, sales, and building a lean AI agency."
+>
+  <!-- Page header -->
+  <div class="mb-14">
+    <p
+      class="text-xs uppercase tracking-widest text-accent-orange mb-4"
+      style="font-family: 'JetBrains Mono', monospace;"
+    >
+      Knowledge Base
+    </p>
+    <h1 class="text-4xl font-bold text-bone mb-4 leading-tight tracking-tight">
+      Guides
+    </h1>
+    <p class="text-lg text-bone/60 leading-relaxed max-w-lg">
+      Practical playbooks for building AI agents, closing clients, and running a lean agency.
+    </p>
+
+    <!-- Category chips -->
+    {categories.length > 1 && (
+      <div class="flex flex-wrap gap-2 mt-6">
+        {categories.map((cat) => (
+          <span
+            class="text-xs uppercase tracking-widest text-bone/40 border border-bone/12 px-3 py-1"
+            style="font-family: 'JetBrains Mono', monospace;"
+          >
+            {cat}
+          </span>
+        ))}
+      </div>
+    )}
+  </div>
+
+  <!-- Guide card grid -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    {sorted.map((guide, i) => (
+      <a
+        href={`/guides/${guide.id}`}
+        class={`group flex flex-col p-6 transition-colors duration-200 ${i === 0 ? 'glow-trace' : 'light-pipe hover:border-bone/25'}`}
+        style={i === 0 ? '' : 'box-shadow: 0 0 16px rgba(242,241,234,0.03);'}
+      >
+        <!-- Category + date row -->
+        <div class="flex items-center justify-between mb-4">
+          <span
+            class="text-xs uppercase tracking-widest text-accent-orange border border-accent-orange/30 px-2 py-0.5"
+            style="font-family: 'JetBrains Mono', monospace;"
+          >
+            {guide.data.category}
+          </span>
+          <time
+            datetime={guide.data.pubDate.toISOString()}
+            class="text-xs text-bone/30"
+            style="font-family: 'JetBrains Mono', monospace;"
+          >
+            {formatDate(guide.data.pubDate)}
+          </time>
+        </div>
+
+        <!-- Title -->
+        <h2 class="font-semibold text-bone text-lg leading-snug tracking-tight mb-2 group-hover:text-accent-orange transition-colors duration-150">
+          {guide.data.title}
+        </h2>
+
+        <!-- Description -->
+        <p class="text-sm text-bone/55 leading-relaxed flex-1">
+          {guide.data.description}
+        </p>
+
+        <!-- Read link -->
+        <div class="mt-5 pt-4 border-t border-bone/8">
+          <span
+            class="text-xs uppercase tracking-widest text-bone/35 group-hover:text-accent-orange transition-colors duration-150"
+            style="font-family: 'JetBrains Mono', monospace;"
+          >
+            Read guide →
+          </span>
+        </div>
+      </a>
+    ))}
+  </div>
+</MainLayout>
